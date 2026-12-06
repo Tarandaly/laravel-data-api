@@ -151,6 +151,8 @@ it('refuses what the fields do not declare', function (string $query, string $co
     'filter on a field that is not filterable' => ['filter[phone]=1', 'invalid_filter'],
     'operator the field does not offer' => ['filter[status][gt]=a', 'invalid_filter'],
     'value of the wrong kind' => ['filter[balance][gt]=abc', 'invalid_filter'],
+    'relation value of the wrong type' => ['filter[country_id]=EG', 'invalid_filter'],
+    'relation value past 64 bits' => ['filter[country_id][in]=1,9223372036854775808', 'invalid_filter'],
     'between with one value' => ['filter[balance][between]=1', 'invalid_filter'],
     'sort on a field that is not sortable' => ['sort=phone', 'invalid_sort'],
     'sort injection' => ['sort='.urlencode('name;drop table customers'), 'invalid_sort'],
@@ -175,6 +177,8 @@ it('reads one record with its version as ETag', function () {
         ->and($response->headers->get('ETag'))->toBe('"'.$response->json('data._version').'"');
     $this->getJson($this->api('tables/customers/records/'.(Customer::query()->max('id') + 1)), $this->bearer())->assertStatus(404)->assertJsonPath('code', 'not_found');
     $this->getJson($this->api('tables/customers/records/abc'), $this->bearer())->assertStatus(404);
+    $this->getJson($this->api('tables/customers/records/9223372036854775808'), $this->bearer())->assertStatus(404);
+    $this->getJson($this->api('tables/products/records/not-a-uuid'), $this->bearer())->assertStatus(404);
 });
 
 it('hides tables a token cannot read', function () {

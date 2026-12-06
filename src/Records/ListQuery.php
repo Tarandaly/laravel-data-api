@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Tarandaly\DataApi\DataApi;
 use Tarandaly\DataApi\Field;
 use Tarandaly\DataApi\FieldKind;
 use Tarandaly\DataApi\Http\ProblemException;
@@ -40,11 +41,14 @@ final class ListQuery
 
     private bool $count = false;
 
+    private readonly DataApi $api;
+
     /**
      * @param  array<string, mixed>  $query  the query string
      */
-    public function __construct(private readonly Resource $resource, array $query)
+    public function __construct(private readonly Resource $resource, array $query, ?DataApi $api = null)
     {
+        $this->api = $api ?? app(DataApi::class);
         $this->parseFilters($query['filter'] ?? null);
         $this->parseSearch($query['search'] ?? null);
         $this->parseSort($query['sort'] ?? null);
@@ -380,9 +384,15 @@ final class ListQuery
             FieldKind::Time => preg_match('/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/', $value) === 1
                 ? (strlen($value) === 5 ? $value.':00' : $value)
                 : throw $invalid(),
-            FieldKind::Relation => preg_match('/^[A-Za-z0-9._~:@-]{1,255}$/', $value) === 1 ? $value : throw $invalid(),
+            FieldKind::Relation => Keys::fitsAddress($this->relatedKeyType($field), $value) ? $value : throw $invalid(),
             default => mb_strlen($value) <= 1000 ? $value : throw $invalid(),
         };
+    }
+
+    /** The key type of the table a relation points to (`string` when it is not published). */
+    private function relatedKeyType(Field $field): string
+    {
+        return $this->api->relatedResource($field)?->keyType() ?? 'string';
     }
 
     private function moment(string $value): ?string

@@ -83,6 +83,9 @@ it('validates every value for its kind', function (array $data, string $field) {
     'boolean' => [['active' => 'maybe'], 'active'],
     'missing relation' => [['country_id' => 999999999], 'country_id'],
     'relation of wrong type' => [['country_id' => 'EG'], 'country_id'],
+    'relation past 64 bits' => [['country_id' => '9223372036854775808'], 'country_id'],
+    'relation as a boolean' => [['country_id' => true], 'country_id'],
+    'relation as a list' => [['country_id' => [1]], 'country_id'],
     'a name that is not a field' => [['0' => 'x'], '_'],
 ]);
 

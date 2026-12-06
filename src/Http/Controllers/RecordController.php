@@ -6,6 +6,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response as BaseResponse;
 use Tarandaly\DataApi\Context;
+use Tarandaly\DataApi\DataApi;
 use Tarandaly\DataApi\Http\Json;
 use Tarandaly\DataApi\Http\RequestBody;
 use Tarandaly\DataApi\Records\IdempotencyGuard;
@@ -25,6 +26,7 @@ final class RecordController
         private readonly RecordService $records,
         private readonly Operations $operations,
         private readonly Serializer $serializer,
+        private readonly DataApi $api,
     ) {}
 
     public function index(Request $request, string $table): JsonResponse
@@ -33,7 +35,7 @@ final class RecordController
         $resource = $this->records->resource($table, $context, 'read');
         /** @var array<string, mixed> $query */
         $query = $request->query();
-        $list = new ListQuery($resource, $query);
+        $list = new ListQuery($resource, $query, $this->api);
         $page = $list->run($resource->query($context));
 
         $data = [];

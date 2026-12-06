@@ -173,12 +173,7 @@ final class RecordService
 
     private function checkKey(Resource $resource, string $id): void
     {
-        $valid = match ($resource->keyType()) {
-            'integer' => preg_match('/^-?\d{1,19}$/', $id) === 1,
-            'uuid' => preg_match('/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/', $id) === 1,
-            default => preg_match('/^[A-Za-z0-9._~:@-]{1,255}$/', $id) === 1,
-        };
-        if (! $valid) {
+        if (! Keys::fitsAddress($resource->keyType(), $id)) {
             throw ProblemException::notFound();
         }
     }

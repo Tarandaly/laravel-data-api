@@ -151,16 +151,22 @@ final class RecordValidator
         if ($related === null) {
             return ['prohibited'];
         }
-        $type = $related->keyType() === 'integer' ? 'integer' : 'string';
+        $keyType = $related->keyType();
 
+        // `bail`: a value of the wrong shape stops at its first message and never reaches the
+        // query below (PostgreSQL refuses to compare a number or UUID column with other text).
         return [
-            $type,
-            $type === 'string' ? 'max:255' : 'min:-'.self::SAFE_INTEGER,
-            function (string $attribute, mixed $value, Closure $fail) use ($related, $context): void {
+            'bail',
+            ...match ($keyType) {
+                'integer' => ['integer', 'min:-'.self::SAFE_INTEGER, 'max:'.self::SAFE_INTEGER],
+                'uuid' => ['string', 'uuid'],
+                default => ['string', 'max:255'],
+            },
+            function (string $attribute, mixed $value, Closure $fail) use ($related, $context, $keyType): void {
                 if ($value === null) {
                     return;
                 }
-                if (! $related->query($context)->whereKey($value)->exists()) {
+                if (! Keys::fits($keyType, $value) || ! $related->query($context)->whereKey($value)->exists()) {
                     $fail('The selected :attribute does not exist.');
                 }
             },
