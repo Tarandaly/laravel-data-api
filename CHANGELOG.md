@@ -7,6 +7,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-07
+
+### Fixed
+
+- The rules a resource returns from `rules()` for a field are added after the field's own rules, as documented;
+  they replaced them, so a key there dropped the field's kind, limits, `required`, options and related-record
+  check. A relation value of the wrong shape, or whose record does not exist, still stops at its first message
+  and never reaches them. Rules for the items of a multi-select (`tags.*`) are added the same way; rules for keys
+  that are not fields apply as before.
+- `tarandaly:token` and `tarandaly:install` show the real path in the desktop app: Connections → Connect a
+  database → Web app, then Test connection, save, and Import a table… for each table.
+- The README describes connecting Tarandaly the same way and says that Tarandaly never creates tables or columns
+  in the application. It now documents the resource's `rules()`, `messages()` and `attributes()`, and points
+  per-tenant uniqueness to the resource's `rules()`, which knows the token's tenant.
+
 ## [1.0.1] - 2026-12-06
 
 ### Fixed
@@ -43,6 +58,7 @@ Sync conformance level, with batches and idempotency keys.
 - Artisan commands: `tarandaly:install`, `tarandaly:resource`, `tarandaly:token`, `tarandaly:tokens`,
   `tarandaly:token-revoke` and `tarandaly:prune` (scheduled daily).
 
-[Unreleased]: https://github.com/Tarandaly/laravel-data-api/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/Tarandaly/laravel-data-api/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/Tarandaly/laravel-data-api/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/Tarandaly/laravel-data-api/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Tarandaly/laravel-data-api/releases/tag/v1.0.0
