@@ -7,6 +7,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-06
+
+### Fixed
+
+- A relation value of the wrong type (text for a numeric key, a number past 64 bits, anything but a UUID for a
+  UUID key) is answered with `422` and one message for the field on every database; PostgreSQL answered with a
+  server error.
+- A filter on a relation with a value of the wrong type is answered with `400 invalid_filter`, and a numeric key
+  past 64 bits in an address with `404`, on every database; PostgreSQL answered both with a server error, and the
+  filter found nothing on the other databases.
+
 ## [1.0.0] - 2026-12-06
 
 First release, implementing the [Tarandaly Data API v1.0](https://github.com/Tarandaly/data-api-spec) at the
@@ -32,5 +43,6 @@ Sync conformance level, with batches and idempotency keys.
 - Artisan commands: `tarandaly:install`, `tarandaly:resource`, `tarandaly:token`, `tarandaly:tokens`,
   `tarandaly:token-revoke` and `tarandaly:prune` (scheduled daily).
 
-[Unreleased]: https://github.com/Tarandaly/laravel-data-api/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/Tarandaly/laravel-data-api/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/Tarandaly/laravel-data-api/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Tarandaly/laravel-data-api/releases/tag/v1.0.0
