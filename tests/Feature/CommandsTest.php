@@ -110,11 +110,12 @@ it('writes a starting resource from the table of a model, leaving secrets out', 
 });
 
 it('explains how to install', function () {
-    $this->artisan('tarandaly:install')
-        ->expectsOutputToContain('tarandaly:token')
-        ->expectsOutputToContain('Connections → Connect a database → Web app')
-        ->expectsOutputToContain('Import a table…')
-        ->doesntExpectOutputToContain('Add data')
-        ->assertSuccessful();
+    // The whole list is one write: before Laravel 13.x, expectsOutputToContain() matches one
+    // expected text per write, so the output is read whole instead.
+    expect(Artisan::call('tarandaly:install'))->toBe(0)
+        ->and(Artisan::output())->toContain('tarandaly:token')
+        ->toContain('Connections → Connect a database → Web app')
+        ->toContain('Import a table…')
+        ->not->toContain('Add data');
     File::delete(config_path('tarandaly-data-api.php'));
 });
