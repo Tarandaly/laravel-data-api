@@ -98,9 +98,15 @@ php artisan tarandaly:token "Front desk PC" --ability="customers:*" --ability="c
 
 The token is shown once; only its SHA-256 hash is stored.
 
-**4. Connect Tarandaly.** In the desktop app: *Add data → Web app (API)*, paste the address the command printed
-(`https://your-app.example/tarandaly`) and the token. Tarandaly tests the connection, reads the schema and creates
-the tables in the workspace.
+**4. Connect Tarandaly.** In the desktop app, open **Connections** (under the Data Manager), press **Connect a
+database** and choose **Web app**. Paste the address the command printed (`https://your-app.example/tarandaly`) and
+the token, press **Test connection** (it shows the tables the token can read and what it may do with each), then
+save. Bring each table in with **Import a table…**: Tarandaly keeps a copy of its records on the computer and sends
+every change to your application.
+
+Tarandaly never creates tables or columns in your application: what it can see and change is what your resources
+publish. The steps for Tarandaly users are in the
+[user guide](https://desktop.tarandaly.com/en/docs/web-apps).
 
 ## Fields
 

@@ -22,7 +22,8 @@ final class InstallCommand extends Command
             'Publish a model: <options=bold>php artisan tarandaly:resource Customer</>, then review the generated fields',
             'Add the resource to <options=bold>resources</> in config/tarandaly-data-api.php',
             'Create a token: <options=bold>php artisan tarandaly:token "Front desk PC" --ability="customers:*"</>',
-            'In Tarandaly: Add data → Web app (API), and paste '.TokenCommand::address().' and the token',
+            'In Tarandaly: Connections → Connect a database → Web app, paste '.TokenCommand::address().' and the token, test the connection and save',
+            'Then, in Tarandaly, bring each table in with "Import a table…"',
         ]);
 
         return self::SUCCESS;

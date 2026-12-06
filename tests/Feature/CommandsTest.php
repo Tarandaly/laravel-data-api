@@ -25,7 +25,10 @@ it('creates a token and shows it once', function () {
     expect($exit)->toBe(0);
     preg_match('/tdk_[A-Za-z0-9]{48}/', $output, $m);
     expect($m)->toHaveCount(1)
-        ->and($output)->toContain('shown only once')->toContain('/tarandaly');
+        ->and($output)->toContain('shown only once')->toContain('/tarandaly')
+        ->and($output)->toContain('Connections (under the Data Manager) → Connect a database → Web app')
+        ->toContain('Test connection')->toContain('Import a table…')
+        ->not->toContain('Add data');
 
     $token = Token::query()->firstOrFail();
     expect($token->name)->toBe('Front desk PC')
@@ -107,6 +110,11 @@ it('writes a starting resource from the table of a model, leaving secrets out', 
 });
 
 it('explains how to install', function () {
-    $this->artisan('tarandaly:install')->expectsOutputToContain('tarandaly:token')->assertSuccessful();
+    $this->artisan('tarandaly:install')
+        ->expectsOutputToContain('tarandaly:token')
+        ->expectsOutputToContain('Connections → Connect a database → Web app')
+        ->expectsOutputToContain('Import a table…')
+        ->doesntExpectOutputToContain('Add data')
+        ->assertSuccessful();
     File::delete(config_path('tarandaly-data-api.php'));
 });

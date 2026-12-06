@@ -83,7 +83,9 @@ final class TokenCommand extends Command
         $this->components->twoColumnDetail('Acts as user', $created['token']->user_id ?? '—');
         $this->components->twoColumnDetail('Expires', $expiresAt?->toDateTimeString() ?? 'never');
         $this->newLine();
-        $this->line('  In Tarandaly: Add data → Web app (API), then paste the address and the token.');
+        $this->line('  In Tarandaly: Connections (under the Data Manager) → Connect a database → Web app.');
+        $this->line('  Paste the address and the token, press Test connection, then save.');
+        $this->line('  Then bring each table in with "Import a table…".');
 
         return self::SUCCESS;
     }
