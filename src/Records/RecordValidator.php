@@ -65,7 +65,11 @@ final class RecordValidator
                 $rules[$field->name.'.*'] = ['string', Rule::in($field->optionValues())];
             }
         }
-        $rules = array_merge($rules, $resource->rules($context, $record));
+        // The resource's rules come after a field's own rules, which still apply: its kind,
+        // limits and `bail`, so that a value of the wrong shape never reaches them.
+        foreach ($resource->rules($context, $record) as $key => $extra) {
+            $rules[$key] = isset($rules[$key]) ? array_merge($rules[$key], $this->ruleList($extra)) : $extra;
+        }
 
         $validator = Validator::make($data, $rules, $resource->messages(), $resource->attributes());
         if ($validator->fails()) {
@@ -138,6 +142,20 @@ final class RecordValidator
         }
 
         return array_merge($rules, $field->getRules(), $creating ? $field->getCreateRules() : $field->getUpdateRules());
+    }
+
+    /**
+     * Rules given as Laravel accepts them for one key: `'a|b'`, a list, or one rule object.
+     *
+     * @return array<int, mixed>
+     */
+    private function ruleList(mixed $rules): array
+    {
+        return match (true) {
+            is_string($rules) => explode('|', $rules),
+            is_array($rules) => array_values($rules),
+            default => [$rules],
+        };
     }
 
     /**

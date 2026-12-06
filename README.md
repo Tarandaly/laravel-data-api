@@ -136,7 +136,7 @@ Modifiers:
 | `->readOnly()` | Published, never written through the API. |
 | `->default($value)` | Used when a creation does not give the field. |
 | `->max()`, `->min()`, `->scale()` | Limits of text and numbers. |
-| `->unique()` | Checked with a unique rule on the model's table (for per-tenant uniqueness, use `->rules()` with a scoped `Rule::unique`). |
+| `->unique()` | Checked with a unique rule on the model's table (for per-tenant uniqueness, use the resource's [`rules()`](#validation) with a scoped `Rule::unique`). |
 | `->rules()`, `->createRules()`, `->updateRules()` | Any extra Laravel validation rules. |
 | `->sortable()`, `->searchable()`, `->filterable()` | What lists may do with the field (`->filterable(['eq', 'in'])` to allow some operators only). |
 | `->attribute('column')` | The model attribute behind the field, when its name differs. |
@@ -182,6 +182,27 @@ public function creating(Model $record, array $values, Context $context): void
     $record->team_id = $context->tenant();   // what the server owns is never taken from the client
 }
 ```
+
+### Validation
+
+Each field's own rules run first: its kind, limits, options, `->required()`, `->unique()`, `->rules()` and, for a
+relation, a related record the token can see. Rules that need the token's context or the record being changed
+(`null` for a creation) go in the resource's `rules()`. The rules it gives for a field are added after the field's
+own rules, which still apply:
+
+```php
+use Illuminate\Validation\Rule;
+
+public function rules(Context $context, ?Model $record): array
+{
+    return [
+        'email' => [Rule::unique('customers')->where('team_id', $context->tenant())->ignore($record?->getKey())],
+        'status' => $record === null ? [Rule::notIn(['blocked'])] : [],   // new customers start active
+    ];
+}
+```
+
+`messages()` and `attributes()` customize the messages, which Tarandaly shows next to the field.
 
 ### Hooks
 

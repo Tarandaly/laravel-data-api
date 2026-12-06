@@ -140,7 +140,11 @@ abstract class Resource
     }
 
     /**
-     * Rules about the whole record (in addition to the rules of each field).
+     * More Laravel validation rules, by field name or any other key the validator accepts
+     * (`tags.*`, `starts_at`...). The rules given for a field are added after its own rules
+     * (kind, limits, required, options, related record), which still apply. A relation value
+     * of the wrong shape, or whose record does not exist, stops at its first message and
+     * never reaches them.
      *
      * @return array<string, mixed>
      */
