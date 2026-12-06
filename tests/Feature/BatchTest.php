@@ -97,7 +97,8 @@ it('runs the operations of a batch one by one', function () {
         ->assertJsonPath('results.4.status', 412)
         ->assertJsonPath('results.4.problem.code', 'version_mismatch')
         ->assertJsonPath('results.5.status', 403);
-    expect(Customer::query()->pluck('name')->all())->toBe(['Omar', 'Salma']);
+    // Ordered: PostgreSQL returns an updated row after the others.
+    expect(Customer::query()->orderBy('id')->pluck('name')->all())->toBe(['Omar', 'Salma']);
 });
 
 it('keeps all or nothing of an atomic batch', function () {
