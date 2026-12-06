@@ -1,0 +1,10 @@
+{
+    "preset": "laravel",
+    "rules": {
+        "declare_strict_types": false,
+        "final_class": false,
+        "phpdoc_types": {
+            "groups": ["simple", "alias"]
+        }
+    }
+}
